@@ -111,6 +111,7 @@ def create_user_router(*, auth, routes: AuthUserRoutesConfig | None = None):
             """
             Endpoint to log out a user.
             """
+            ip_context = IPService.get_ip_context(request)
             session_uuid = request.cookies.get("session_uuid")
             if not session_uuid:
                 return cr.error(
@@ -123,7 +124,12 @@ def create_user_router(*, auth, routes: AuthUserRoutesConfig | None = None):
                 login_service = auth.get_services(session).login
 
                 async with AuthUOW(session):
-                    await login_service.logout(session_uuid=session_uuid)
+                    await login_service.logout(
+                        ip_address=ip_context.ip_address,
+                        device=ip_context.device,
+                        browser=ip_context.browser,
+                        session_uuid=session_uuid,
+                    )
 
                 response = cr.success(message="User logged out successfully.")
 

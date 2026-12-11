@@ -121,7 +121,7 @@ class AuthUserSessionService[TSession: AuthUserSessionModelBase]:
                 internal_details=str(e),
             ) from e
 
-    async def invalidate_session(self, session_uuid: str) -> None:
+    async def invalidate_session(self, session_uuid: str) -> TSession:
         """Invalidate a session by its UUID.
 
         Args:
@@ -144,7 +144,7 @@ class AuthUserSessionService[TSession: AuthUserSessionModelBase]:
                 )
 
             session.revoke()
-            await self._repository.update(session)
+            return await self._repository.update(session)
         except DomainException:
             raise
         except Exception as e:

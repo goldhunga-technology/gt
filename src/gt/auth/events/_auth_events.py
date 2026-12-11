@@ -99,3 +99,31 @@ class PasswordResetCompletedEvent(DomainEvent):
     user_id: int
     email: str
     user_uuid: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UserLoggedInEvent(DomainEvent):
+    """
+    Event triggered when a user logs in.
+    """
+
+    user_id: int
+    email: str
+    user_uuid: str
+    session_uuid: str
+    ip_address: str
+    device: str
+    browser: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UserLoggedOutEvent(DomainEvent):
+    """
+    Event triggered when a user logs out.
+    """
+
+    user_id: int
+    session_uuid: str
+    ip_address: str
+    device: str
+    browser: str

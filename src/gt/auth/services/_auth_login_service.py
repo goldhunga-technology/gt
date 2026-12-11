@@ -1,5 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from gt.auth.events import event_bus
+from gt.auth.events._auth_events import UserLoggedInEvent, UserLoggedOutEvent
 from gt.auth.models._auth_user_account_model import AuthUserAccountModelBase
 from gt.auth.models._auth_user_model import TUser
 from gt.auth.models._auth_user_session_model import AuthUserSessionModelBase
@@ -90,6 +92,17 @@ class AuthLoginService[
             )
 
             ## MFA checking required
+            await event_bus.publish(
+                UserLoggedInEvent(
+                    user_id=user.id,
+                    email=user.email,
+                    user_uuid=str(user.uuid),
+                    session_uuid=str(session.uuid),
+                    ip_address=ip_address,
+                    device=device,
+                    browser=browser,
+                )
+            )
 
             return user, session
         except DomainException:
@@ -100,12 +113,25 @@ class AuthLoginService[
                 internal_details=str(e),
             ) from e
 
-    async def logout(self, session_uuid: str) -> None:
+    async def logout(
+        self, ip_address: str, device: str, browser: str, session_uuid: str
+    ) -> None:
         """
         Logout a user by invalidating their session.
         """
         try:
-            await self._session_service.invalidate_session(session_uuid=session_uuid)
+            session = await self._session_service.invalidate_session(
+                session_uuid=session_uuid
+            )
+            await event_bus.publish(
+                UserLoggedOutEvent(
+                    ip_address=ip_address,
+                    device=device,
+                    browser=browser,
+                    session_uuid=session_uuid,
+                    user_id=session.user_id,
+                )
+            )
         except DomainException:
             raise
         except Exception as e:
