@@ -6,6 +6,8 @@ from ._auth_events import (
     UserDeactivatedEvent,
     UserEmailVerificationResentEvent,
     UserEmailVerifiedEvent,
+    UserLoggedInEvent,
+    UserLoggedOutEvent,
     UserProfileUpdatedEvent,
 )
 from ._event_bus import event_bus
@@ -18,6 +20,8 @@ __all__ = [
     "UserDeactivatedEvent",
     "UserEmailVerificationResentEvent",
     "UserEmailVerifiedEvent",
+    "UserLoggedInEvent",
+    "UserLoggedOutEvent",
     "UserProfileUpdatedEvent",
     "event_bus",
 ]
